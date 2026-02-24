@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key-To-Crypto | Master Timer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=Special+Elite&display=swap');
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #d2b48c;
+            background-image: url('https://www.transparenttextures.com/patterns/old-map.png');
+            font-family: 'Special Elite', cursive;
+            overflow: hidden;
+        }
+
+        .parchment {
+            position: relative;
+            background: #f4e4bc;
+            padding: 3rem 5rem;
+            border: 2px solid #8b4513;
+            box-shadow: 0 0 50px rgba(0,0,0,0.3), inset 0 0 100px rgba(139, 69, 19, 0.2);
+            text-align: center;
+            clip-path: polygon(0% 2%, 5% 0%, 10% 3%, 15% 0%, 20% 2%, 25% 0%, 30% 3%, 35% 1%, 40% 4%, 45% 0%, 50% 2%, 55% 0%, 60% 3%, 65% 1%, 70% 4%, 75% 0%, 80% 2%, 85% 0%, 90% 3%, 95% 1%, 100% 3%, 100% 97%, 95% 100%, 90% 97%, 85% 100%, 80% 98%, 75% 100%, 70% 96%, 65% 99%, 60% 97%, 55% 100%, 50% 98%, 45% 100%, 40% 96%, 35% 99%, 30% 97%, 25% 100%, 20% 98%, 15% 100%, 10% 97%, 5% 100%, 0% 98%);
+        }
+
+        h1 {
+            font-family: 'Pirata One', system-ui;
+            font-size: 3.5rem;
+            color: #5d2e0a;
+            margin: 0 0 10px 0;
+            letter-spacing: 5px;
+        }
+
+        .timer-display {
+            font-size: 6rem;
+            color: #2c1a0b;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            font-weight: bold;
+        }
+
+        .unit { display: flex; flex-direction: column; width: 120px; }
+        .label { font-size: 1rem; color: #8b4513; margin-top: -10px; }
+
+        /* Control Panel */
+        .controls {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #8b4513;
+            background: #fdf5e6;
+            font-family: 'Special Elite';
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            background: #8b4513;
+            color: white;
+            border: none;
+            font-family: 'Special Elite';
+            transition: 0.3s;
+        }
+
+        button:hover { background: #5d2e0a; }
+
+        #chest { font-size: 3rem; margin-top: 10px; transition: transform 0.3s; }
+        .shake { animation: shake 0.5s infinite; }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="parchment">
+        <h1>KEY-TO-CRYPTO</h1>
+        <div class="timer-display">
+            <div class="unit"><span id="h">01</span><div class="label">Hrs</div></div>
+            <span>:</span>
+            <div class="unit"><span id="m">00</span><div class="label">Min</div></div>
+            <span>:</span>
+            <div class="unit"><span id="s">00</span><div class="label">Sec</div></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <input type="number" id="minutesInput" placeholder="Min" value="60">
+        <button onclick="setTimer()">Set Time</button>
+        <button id="startStopBtn" onclick="toggleTimer()">Start</button>
+        <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <script>
+        let timeLeft = 3600; // Default 1 hour in seconds
+        let timerInterval = null;
+        let isRunning = false;
+
+        const hDisplay = document.getElementById('h');
+        const mDisplay = document.getElementById('m');
+        const sDisplay = document.getElementById('s');
+        const chest = document.getElementById('chest');
+        const startStopBtn = document.getElementById('startStopBtn');
+
+        function updateDisplay() {
+            let hours = Math.floor(timeLeft / 3600);
+            let minutes = Math.floor((timeLeft % 3600) / 60);
+            let seconds = timeLeft % 60;
+
+            hDisplay.innerText = hours.toString().padStart(2, '0');
+            mDisplay.innerText = minutes.toString().padStart(2, '0');
+            sDisplay.innerText = seconds.toString().padStart(2, '0');
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                chest.innerText = "🔓💰"; // Treasure unlocked
+                chest.classList.remove('shake');
+                isRunning = false;
+                startStopBtn.innerText = "Start";
+            }
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                startStopBtn.innerText = "Start";
+                chest.classList.remove('shake');
+            } else {
+                if (timeLeft <= 0) return;
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                }, 1000);
+                startStopBtn.innerText = "Stop";
+                chest.classList.add('shake');
+            }
+            isRunning = !isRunning;
+        }
+
+        function setTimer() {
+            const mins = document.getElementById('minutesInput').value;
+            timeLeft = mins * 60;
+            updateDisplay();
+            if (isRunning) toggleTimer(); // Stop if it's running
+            chest.innerText = "🎁";
+        }
+
+        function resetTimer() {
+            setTimer();
+        }
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
